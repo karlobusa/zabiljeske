@@ -76,9 +76,19 @@ Kod dodavanja nove bilješke uređivač se otvara bez ID-a. Klik na postojeći r
 
 Za izgradnju iz terminala, nakon konfiguriranja SDK-a i JDK-a:
 
+Linux i macOS:
+
 ```bash
 ./gradlew :app:assembleDebug
 ```
+
+Windows (PowerShell):
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+```
+
+Android Studio na svakom računalu koristi vlastitu lokaciju Android SDK-a. Datoteka local.properties izuzeta je iz Git repozitorija. Pri prvom otvaranju treba potvrditi lokalni SDK i Gradle JDK. Ako je repozitorij privatan, osoba koja klonira ili povlači kod treba dobiti pristup na GitHubu.
 
 ## Teme za zajednički prolazak koda
 
