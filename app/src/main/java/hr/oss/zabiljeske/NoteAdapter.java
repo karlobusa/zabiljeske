@@ -23,6 +23,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.Holder> {
         this.listener = listener;
     }
 
+    // Zamijeni podatke i obavijesti RecyclerView o promjeni.
     public void showNotes(List<Note> newNotes) {
         notes.clear();
         notes.addAll(newNotes);
@@ -40,8 +41,13 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.Holder> {
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Note note = notes.get(position);
-        holder.title.setText(note.title.trim().isEmpty() ? "Bez naslova" : note.title);
+        String title = note.title;
+        if (title == null || title.trim().isEmpty()) {
+            title = "Bez naslova";
+        }
+        holder.title.setText(title);
         holder.content.setText(note.content);
+        // Proslijedi ID bilješke koja je trenutno prikazana u ovom retku.
         holder.itemView.setOnClickListener(view -> listener.onNoteClick(note.id));
     }
 

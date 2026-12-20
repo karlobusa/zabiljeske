@@ -11,7 +11,9 @@ import java.util.concurrent.Executors;
 
 @Database(entities = {Note.class}, version = 1, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
+    // Oba Activityja koriste istu instancu baze.
     private static AppDatabase instance;
+    // Jedna radna nit izvršava poslove baze redom.
     public static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     public abstract NoteDao noteDao();

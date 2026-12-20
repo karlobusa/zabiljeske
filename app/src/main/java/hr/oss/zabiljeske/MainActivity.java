@@ -23,37 +23,55 @@ public class MainActivity extends AppCompatActivity {
 
         database = AppDatabase.getInstance(this);
         status = findViewById(R.id.status);
-        RecyclerView list = findViewById(R.id.notes);
-        list.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new NoteAdapter(id -> {
-            Intent intent = new Intent(this, NoteActivity.class);
-            intent.putExtra(NoteActivity.EXTRA_ID, id);
-            startActivity(intent);
-        });
-        list.setAdapter(adapter);
 
-        findViewById(R.id.add).setOnClickListener(view ->
-                startActivity(new Intent(this, NoteActivity.class)));
+        RecyclerView noteList = findViewById(R.id.notes);
+        noteList.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new NoteAdapter(id -> openNote(id));
+        noteList.setAdapter(adapter);
+
+        // ID 0 označava novu bilješku.
+        findViewById(R.id.add).setOnClickListener(view -> openNote(0));
+    }
+
+    private void openNote(long noteId) {
+        Intent intent = new Intent(this, NoteActivity.class);
+        intent.putExtra(NoteActivity.EXTRA_ID, noteId);
+        startActivity(intent);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        AppDatabase.executor.execute(() -> {
-            try {
-                List<Note> notes = database.noteDao().getAll();
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    adapter.showNotes(notes);
-                    status.setText(notes.isEmpty() ? "Nema još bilježaka."
-                            : "Broj bilježaka: " + notes.size());
-                });
-            } catch (RuntimeException error) {
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    status.setText("Dohvat bilježaka nije uspio.");
-                    Toast.makeText(this, "Greška pri čitanju baze.", Toast.LENGTH_SHORT).show();
-                });
+        // Učitaj bilješke i pri povratku iz uređivača.
+        AppDatabase.executor.execute(() -> loadNotes());
+    }
+
+    private void loadNotes() {
+        // Ova se metoda izvršava na radnoj niti.
+        List<Note> notes;
+        try {
+            notes = database.noteDao().getAll();
+        } catch (RuntimeException error) {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                status.setText("Dohvat bilježaka nije uspio.");
+                Toast.makeText(this, "Greška pri čitanju baze.", Toast.LENGTH_SHORT).show();
+            });
+            return;
+        }
+
+        // Prikaz rezultata izvršava se na glavnoj niti.
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            adapter.showNotes(notes);
+            if (notes.isEmpty()) {
+                status.setText("Nema još bilježaka.");
+            } else {
+                status.setText("Broj bilježaka: " + notes.size());
             }
         });
     }

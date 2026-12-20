@@ -64,7 +64,7 @@ flowchart TD
 
 Pri otvaranju aplikacije `MainActivity.onResume()` predaje dohvat bilježaka executor-u. DAO izvrši upit nad bazom, a dobiveni popis predaje se adapteru na glavnoj niti. RecyclerView tada prikazuje potrebne redove.
 
-Kod dodavanja nove bilješke uređivač se otvara bez ID-a. Klik na postojeći red prosljeđuje ID preko Intenta kako bi uređivač iz baze učitao upravo tu bilješku. Nakon uspješnog spremanja ili brisanja uređivač poziva `finish()`, a glavni Activity pri povratku ponovno učitava bilješke iz baze.
+Kod dodavanja nove bilješke uređivač se otvara s ID-em 0, koji Room tumači kao zahtjev za automatskim generiranjem identiteta pri unosu. Klik na postojeći red prosljeđuje ID preko Intenta kako bi uređivač iz baze učitao upravo tu bilješku. Nakon uspješnog spremanja ili brisanja uređivač poziva `finish()`, a glavni Activity pri povratku ponovno učitava bilješke iz baze.
 
 ## Pokretanje
 
@@ -103,7 +103,7 @@ Cilj mi je razumjeti svaki važan dio rješenja i moći ga samostalno objasniti 
 
 ## Trenutačno stanje i provjera
 
-Izvorni kod obuhvaća sve funkcionalnosti propisane zadatkom. U dosadašnjem pregledu provjereni su XML, reference resursa i SQL upiti na probnoj SQLite bazi. Uspješnu izgradnju pomoću Roomova procesora anotacija i stvarno ponašanje na uređaju još treba potvrditi.
+Izvorni kod obuhvaća sve funkcionalnosti propisane zadatkom. Izvorna verzija izgrađena je i pokrenuta na emulatoru. Za pojednostavljenu verziju provjereni su Java kompilacija, pretvorba u DEX i SQL operacije koje je Room generirao. Završnu Gradle izgradnju i funkcionalne scenarije na uređaju treba potvrditi za ovu verziju.
 
 Plan funkcionalne provjere:
 
